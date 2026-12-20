@@ -1,0 +1,276 @@
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-navy: #17244c;
+  --color-navy-deep: #101a39;
+  --color-royal: #263866;
+  --color-gold: #c5a66a;
+  --color-gold-light: #e8d9b8;
+  /* Dorado oscurecido: única variante con contraste AA sobre fondos claros. */
+  --color-gold-ink: #7d6231;
+  --color-paper: #f8f7f3;
+  --color-ink: #242833;
+  --color-ink-soft: #555b6b;
+  --color-line: #dedacd;
+  --color-error: #a3302b;
+  --color-whatsapp: #25d366;
+
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background: var(--color-paper);
+    -webkit-text-size-adjust: 100%;
+    --intro: 0s;
+  }
+  html[data-intro] {
+    --intro: 1.05s;
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+  body {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    line-height: 1.65;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  section[id] {
+    scroll-margin-top: 4.5rem;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 4px;
+  }
+  .on-light :focus-visible {
+    outline-color: var(--color-royal);
+  }
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-navy-deep);
+  }
+  button,
+  summary {
+    cursor: pointer;
+  }
+}
+
+@utility shell {
+  width: 100%;
+  max-width: 84rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4.5vw, 4rem);
+}
+
+@utility section-y {
+  padding-block: clamp(5rem, 10vw, 9rem);
+}
+
+@utility title-lg {
+  font-size: clamp(2.5rem, 4.9vw, 4.35rem);
+  letter-spacing: -0.015em;
+}
+
+/* Subrayado que se dibuja de izquierda a derecha. */
+@utility link-line {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.45s var(--ease-out-soft);
+  &:hover,
+  &:focus-visible,
+  .group:hover & {
+    background-size: 100% 1px;
+  }
+}
+
+/* ---------- Entrada ---------- */
+.preloader {
+  display: none;
+}
+html[data-intro] .preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background: var(--color-navy-deep);
+  color: var(--color-gold);
+  animation: preloader-out 0.4s 1s ease-in-out both;
+}
+.preloader__mark {
+  animation: preloader-mark 0.8s var(--ease-out-soft) both;
+}
+.preloader__line {
+  width: 11rem;
+  height: 1px;
+  margin-block: 1.4rem 1.1rem;
+  background: var(--color-gold);
+  animation: preloader-line 0.7s 0.2s var(--ease-out-soft) both;
+}
+.preloader__name {
+  animation: rise 0.6s 0.35s var(--ease-out-soft) both;
+}
+@keyframes preloader-mark {
+  from {
+    opacity: 0;
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+}
+@keyframes preloader-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes preloader-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* Parte de .001 y no de 0: Chrome descarta del LCP lo que nace con opacidad 0. */
+@keyframes rise {
+  from {
+    opacity: 0.001;
+    transform: translateY(1.5rem);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0.001;
+  }
+}
+@keyframes scroll-cue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  45% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  55% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+
+.rise {
+  animation: rise 0.9s calc(var(--intro) + var(--d, 0s)) var(--ease-out-soft) both;
+}
+.page-in {
+  animation: page-in 0.5s ease-out;
+}
+.scroll-cue {
+  animation: scroll-cue 2.4s ease-in-out infinite;
+}
+
+/* ---------- Acordeón (details nativo) ---------- */
+.faq {
+  interpolate-size: allow-keywords;
+}
+.faq::details-content {
+  block-size: 0;
+  overflow: clip;
+  opacity: 0;
+  transition:
+    block-size 0.45s var(--ease-out-soft),
+    opacity 0.3s ease,
+    content-visibility 0.45s allow-discrete;
+}
+.faq[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+/* ---------- Menú móvil ---------- */
+.menu {
+  opacity: 0;
+  transition:
+    opacity 0.35s ease,
+    overlay 0.35s allow-discrete,
+    display 0.35s allow-discrete;
+}
+.menu[open] {
+  opacity: 1;
+}
+@starting-style {
+  .menu[open] {
+    opacity: 0;
+  }
+}
+.menu[open] .rise {
+  --intro: 0s;
+}
+
+/* ---------- Formulario ---------- */
+.field {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #8b8f9b;
+  border-radius: 0;
+  background: transparent;
+  padding: 0.6rem 0;
+  font-size: 1rem;
+  color: var(--color-ink);
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s;
+}
+.field:focus {
+  outline: none;
+  border-color: var(--color-navy);
+  box-shadow: 0 1px 0 var(--color-navy);
+}
+.field[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  html[data-intro] {
+    --intro: 0s;
+  }
+  html[data-intro] .preloader {
+    display: none;
+  }
+  *,
+  ::before,
+  ::after,
+  ::details-content {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
