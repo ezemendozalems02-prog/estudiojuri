@@ -62,7 +62,7 @@ export function Contact({
               </>
             )}
             <dl className="mt-9">
-              <Detail label="WhatsApp">{site.whatsapp && `+${site.whatsapp}`}</Detail>
+              <Detail label="WhatsApp">{site.whatsapp?.replace(/^549(11)(\d{4})(\d{4})$/, "+54 9 $1 $2-$3")}</Detail>
               <Detail label="Correo institucional">
                 {site.email && (
                   <a href={`mailto:${site.email}`} className="link-line break-all">

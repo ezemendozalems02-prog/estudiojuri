@@ -26,7 +26,7 @@ export const site: SiteConfig = {
   fullName: "Legal Libra – Toledo | Tambourindeguy",
   description:
     "Estudio jurídico orientado al asesoramiento y la representación legal, con especialidad en derecho penal.",
-  whatsapp: null,
+  whatsapp: "5491123880464",
   email: null,
   address: null,
   hours: null,
